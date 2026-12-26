@@ -10,7 +10,7 @@
           ".write": "auth != null && $u === auth.uid",
           ".validate": "newData.hasChildren(['n','s','a'])",
           "n": {
-            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14 && !newData.val().matches(/[<>@#:\\/.]|[0-9][0-9][0-9][0-9]/)"
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 14 && !newData.val().contains('.') && !newData.val().contains('/') && !newData.val().contains('@') && !newData.val().contains(':') && !newData.val().contains('#') && !newData.val().contains('<') && !newData.val().contains('>') && !newData.val().matches(/^.*[0-9][0-9][0-9][0-9].*$/)"
           },
           "s": {
             ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= 5000 && newData.val() % 1 === 0 && (newData.val() === data.val() || ((!data.exists() || newData.val() > data.val()) && $l === 'L' + root.child('run').child(auth.uid).child('lv').val() && newData.val() * 600 <= now - root.child('run').child(auth.uid).child('a').val() && now - root.child('run').child(auth.uid).child('a').val() <= 14400000))"
