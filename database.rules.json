@@ -2,7 +2,7 @@
   "rules": {
     "x": {
       ".indexOn": ".value",
-      ".read": "auth != null && query.orderByValue && query.endAt <= now - 21600000 && query.limitToFirst <= 20",
+      ".read": "auth != null && query.orderByValue && query.endAt === now - now % 3600000 - 21600000 && query.limitToFirst <= 20",
       "$c": {
         ".write": "auth != null && ((newData.val() === now && newData.parent().parent().child('rooms').child($c).child('m/h').val() === auth.uid) || (!newData.exists() && !newData.parent().parent().child('rooms').child($c).exists()))",
         ".validate": "newData.isNumber()"
