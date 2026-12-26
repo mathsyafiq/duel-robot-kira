@@ -11,6 +11,8 @@ A maths game for children under 15. Two robots fight, and every correct answer b
 | Dua kumpulan / Two teams | Hingga 8 pemain setiap kumpulan pada satu skrin / Up to 8 players a team on one screen |
 | Banyak peranti / Many devices | Telefon sendiri dengan kod bilik, versi Apps Script sahaja / Own phones with a room code, Apps Script version only |
 
+Main di / Play at: https://robomath.mathsyafiq.com
+
 Buka terus dalam English dengan `?lang=en`. Open straight in English with `?lang=en`.
 
 ## Fail / Files
