@@ -713,7 +713,7 @@ const NET={
   },
   link(){
     if(!FB)return;const c=(new URLSearchParams(location.search).get('bilik')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
-    if(c.length===4){this.pre=c;C.m='net';drawHome();if(!$('nn').value)$('nn').focus()}
+    if(c.length===4){this.pre=c;C.m='net';drawHome();$('jc').value=c;if(!$('nn').value)$('nn').focus()}
   },
   url(c){try{const u=new URL(location.href);c?u.searchParams.set('bilik',c):u.searchParams.delete('bilik');history.replaceState(null,'',u)}catch(e){}},
   nick(){const n=($('nn')?$('nn').value:'').replace(/\s+/g,' ').trim().slice(0,14);if(!n){this.err(tr('need1'));$('nn').focus()}return n},
