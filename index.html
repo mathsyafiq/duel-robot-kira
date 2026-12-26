@@ -186,6 +186,8 @@ td:first-child::before{content:"";display:inline-block;width:12px;height:12px;bo
 .rk .me{background:var(--red);color:#fff}.rk .me b{color:var(--ink)}
 .em{text-align:center;font-weight:700;font-size:18px;padding:34px 0}
 #rb{margin-top:18px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:14px 16px}
+#rb.todo{background:var(--yel)}#rb.todo .nt{color:var(--ink)}
+.tp{display:block;font-style:normal;font-weight:800;font-size:15px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rb h3{font-size:22px;margin-bottom:6px}#rb label{font-weight:700}#rb .lnk{padding:0}
 #rb .er{color:var(--redd);font-weight:700}#rb .pl{font:400 26px/1.15 "Lilita One",sans-serif;color:var(--red)}
 .nt{font-size:15px;color:var(--mut);margin-top:6px}
@@ -324,8 +326,8 @@ const TX={
  win:['# menang!','# wins!'],youwin:['Robot anda menang!','Your robot wins!'],cpuwin:['Komputer menang kali ini','The computer wins this time'],
  took:['Tamat dalam #','Finished in #'],brave:['Pilot berani','Brave pilot'],dmg:['Kuasa serangan','Attack power'],ok:['Jawapan betul','Correct answers'],best:['Combo terbaik','Best combo'],fast:['Paling pantas','Fastest answer'],
  hDmg:['Serangan','Attack'],hOk:['Betul','Right'],hBad:['Salah','Wrong'],again:['Main lagi','Play again'],back:['Tukar tetapan','Change settings'],
- rec:['Rekod #','Best #'],norec:['Belum ada rekod','No record yet'],recnow:['Rekod untuk level dan operasi ini','Your best for this level and these operations'],
- newrec:['Rekod baharu!','New record!'],over:['Permainan tamat','Game over'],row:['jawapan betul berturut-turut','correct answers in a row'],down:['Robot tumbang','Robots beaten'],prev:['Rekod','Record'],time:['Masa','Time'],miss:['Jawapan sebenar','The right answer'],zero:['Cuba sekali lagi, anda boleh.','Try again, you can do it.'],
+ rec:['Rekod #','Best #'],norec:['Belum ada rekod','No record yet'],recnow:['Rekod pada peranti ini','Your best on this device'],
+ newrec:['Rekod baharu!','New record!'],over:['Permainan tamat','Game over'],row:['jawapan betul berturut-turut','correct answers in a row'],down:['Robot tumbang','Robots beaten'],prev:['Rekod pada peranti ini','Best on this device'],time:['Masa','Time'],miss:['Jawapan sebenar','The right answer'],zero:['Cuba sekali lagi, anda boleh.','Try again, you can do it.'],
  nethow:['Setiap pemain nampak robot pada telefon sendiri. Kongsi kod bilik, kemudian lawan bersama kumpulan.','Every player sees the robots on their own phone. Share the room code, then fight together as a team.'],
  join:['Sertai bilik','Join a room'],joinb:['Sertai','Join'],code:['Kod bilik','Room code'],nick:['Nama panggilan','Nickname'],roomnew:['Atau buka bilik baharu','Or open a new room'],
  need1:['Isi nama panggilan dahulu.','Enter a nickname first.'],need2:['Kod bilik ada 4 huruf.','The room code has 4 letters.'],joining:['Sedang masuk...','Joining...'],netfail:['Tidak dapat menyambung. Semak internet dan cuba lagi.','Could not connect. Check the internet and try again.'],
@@ -336,7 +338,7 @@ const TX={
  rbad:['Nama ini tidak sesuai. Cuba nama lain.','That name is not suitable. Try another one.'],rchr:['Nama tidak boleh ada pautan, simbol khas atau nombor panjang.','Names cannot have links, special symbols or long numbers.'],
  rplace:['Anda di tempat ke-# dunia!','You are number # in the world!'],rout:['Markah dihantar. Dapatkan lebih daripada # untuk masuk 50 teratas.','Score sent. Get more than # to enter the top 50.'],rok:['Markah dihantar!','Score sent!'],
  rhave:['Markah anda dalam ranking level ini: #. Dapatkan lebih tinggi untuk naik.','Your score on the ranking for this level: #. Beat it to climb.'],rops:['Untuk masuk ranking, main dengan semua operasi level ini: #','To enter the ranking, play with all of the operations for this level: #'],
- rempty:['Belum ada sesiapa di sini. Jadi yang pertama!','Nobody is here yet. Be the first!'],rload:['Memuatkan...','Loading...'],rerr:['Ranking tidak dapat dibuka. Semak internet dan cuba lagi.','The ranking could not be opened. Check the internet and try again.'],
+ rempty:['Belum ada sesiapa pada level ini. Jadi yang pertama!','Nobody is on this level yet. Be the first!'],rnone:['Masih kosong','Still empty'],rupd:['Dikemas kini #','Updated #'],rnot:['Markah ini belum masuk ranking. Hantar supaya semua peranti nampak.','This score is not on the ranking yet. Submit it so every device can see it.'],rload:['Memuatkan...','Loading...'],rerr:['Ranking tidak dapat dibuka. Semak internet dan cuba lagi.','The ranking could not be opened. Check the internet and try again.'],
  rsee:['Lihat senarai penuh','See the full list'],rplay:['Main Tanpa henti','Play Endless'],bk:['Kembali','Back'],rdel:['Padam nama saya dari ranking ini','Remove me from this ranking'],
  share2:['Kongsi keputusan','Share result'],shut:['Tutup','Close'],sq:['Petak 1:1','Square 1:1'],simg:['Kongsi gambar','Share picture'],sapps:['Kemudian pilih Instagram, TikTok, Threads, Facebook atau X.','Then choose Instagram, TikTok, Threads, Facebook or X.'],
  ssave:['Simpan gambar','Save picture'],scap:['Salin kapsyen','Copy caption'],scop:['Kapsyen disalin','Caption copied'],sweb:['Simpan gambar dahulu, kemudian lampirkan dalam pos anda. Instagram Story dan TikTok perlu dimuat naik dari telefon.','Save the picture first, then attach it to your post. Instagram Stories and TikTok need to be uploaded from a phone.'],
@@ -744,9 +746,11 @@ const RANK={
       C.ru=u;C.rb=Object.assign({},C.rb,{[r.lv]:Math.max(r.ok,c?c.s:0)});save();
     });
   },
-  async list(lv){
-    const l=[];await this.use(async db=>{(await db.ref('lb/L'+lv).orderByChild('s').limitToLast(50).get()).forEach(c=>{l.push(Object.assign({k:c.key},c.val()))})});
-    return l.sort((a,b)=>b.s-a.s||a.a-b.a);
+  /* senarai satu level, dan pemain teratas bagi level lain */
+  async list(lv,all){
+    const l=[],top=[];await this.use(db=>Promise.all(LV.map(async(v,i)=>{
+      if(i!==lv&&!all)return;(await db.ref('lb/L'+i).orderByChild('s').limitToLast(i===lv?50:1).get()).forEach(c=>{const p=Object.assign({k:c.key},c.val());if(i===lv)l.push(p);else top[i]=p})})));
+    l.sort((a,b)=>b.s-a.s||a.a-b.a);if(all){top[lv]=l[0];l.top=top}return l;
   },
   /* kotak pada skrin keputusan */
   box(r){
@@ -755,8 +759,8 @@ const RANK={
     if(!r.full)h='<p>'+tr('rops',[...LV[r.lv].ops].join(' '))+'</p>';
     else if(r.done)h='<p class="pl">'+r.done+'</p>';
     else if(r.ok&&mine>=r.ok)h='<p>'+tr('rhave',mine)+'</p>';
-    else if(r.ok)h='<form id="rf"><label for="rn">'+tr('rname')+'</label><div class="jr"><input type="text" id="rn" maxlength="14" autocomplete="off" value="'+esc(/^Pilot( \d+)?$/.test(r.n)?'':r.n)+'"><button type="submit" class="go sm2">'+tr('rsend')+'</button></div><p class="nt">'+tr('rpub')+'</p></form>';
-    b.innerHTML='<h3>'+tr('rank')+'</h3>'+h+'<p class="er" role="status" hidden></p>'+see;
+    else if(r.ok)h='<p style="font-weight:700">'+tr('rnot')+'</p><form id="rf"><label for="rn">'+tr('rname')+'</label><div class="jr"><input type="text" id="rn" maxlength="14" autocomplete="off" value="'+esc(/^Pilot( \d+)?$/.test(r.n)?'':r.n)+'"><button type="submit" class="go sm2">'+tr('rsend')+'</button></div><p class="nt">'+tr('rpub')+'</p></form>';
+    b.className=/<form/.test(h)?'todo':'';b.innerHTML='<h3>'+tr('rank')+', '+LV[r.lv].n+'</h3>'+h+'<p class="er" role="status" hidden></p>'+see;
     $('rsee').onclick=()=>this.open(r.lv,'end');
     if($('rf'))$('rf').onsubmit=async e=>{
       e.preventDefault();const er=b.querySelector('.er'),say=t=>{er.hidden=!t;er.textContent=t||''},n=$('rn').value.replace(/\s+/g,' ').trim().slice(0,14),go=b.querySelector('.go');
@@ -770,20 +774,31 @@ const RANK={
       }catch(er2){go.disabled=false;say(tr(er2.message==='mula'?'rstart':'rfail'))}
     };
   },
-  /* skrin ranking */
-  open(lv,from){this.from=from;this.lv=lv;show('rank');this.draw()},
-  async draw(){
-    const e=$('rank'),lv=this.lv,me=()=>C.ru||'';
-    e.innerHTML='<div class="wrap" style="gap:18px;padding-bottom:26px"><div style="text-align:center"><h2>'+tr('rank')+'</h2><p>'+tr('rank2')+'</p></div><div class="row lv">'+LV.map((v,i)=>opt(i===lv,'<b>'+v.n+'</b><span>'+v.s[li()]+'</span>','kl',i)).join('')+'</div><div id="rl"><p class="em">'+tr('rload')+'</p></div><div class="act" style="margin:0"><button class="go" id="rplay">'+tr('rplay')+'</button><button class="go alt" id="rback">'+tr('bk')+'</button></div></div>'+FOOT+tr('rights')+'</footer>';
-    e.querySelectorAll('[data-kl]').forEach(b=>{b.onclick=()=>{this.lv=+b.dataset.kl;this.draw()}});
+  /* skrin ranking: dimuat semula sendiri setiap 20 saat selagi terbuka */
+  open(lv,from){
+    this.from=from;this.lv=lv;this.fixed=from==='end';show('rank');this.draw();clearInterval(this.iv);
+    this.iv=setInterval(()=>{if(app.dataset.s!=='rank')clearInterval(this.iv);else if(!document.hidden)this.load()},20000);
+  },
+  draw(){
+    const e=$('rank');this.last='';
+    e.innerHTML='<div class="wrap" style="gap:18px;padding-bottom:26px"><div style="text-align:center"><h2>'+tr('rank')+'</h2><p>'+tr('rank2')+'</p></div><div class="row lv">'+LV.map((v,i)=>opt(i===this.lv,'<b>'+v.n+'</b><span>'+v.s[li()]+'</span><em class="tp">&nbsp;</em>','kl',i)).join('')+'</div><div><div id="rl"><p class="em">'+tr('rload')+'</p></div><p class="nt" id="rt" style="text-align:center">&nbsp;</p></div><div class="act" style="margin:0"><button class="go" id="rplay">'+tr('rplay')+'</button><button class="go alt" id="rback">'+tr('bk')+'</button></div></div>'+FOOT+tr('rights')+'</footer>';
+    e.querySelectorAll('[data-kl]').forEach(b=>{b.onclick=()=>{this.lv=+b.dataset.kl;this.fixed=true;this.draw()}});
     $('rback').onclick=()=>show(this.from);
-    $('rplay').onclick=()=>{C.m='run';C.lv=lv;C.ops=[...LV[lv].ops];save();begin()};
-    const box=$('rl');
+    $('rplay').onclick=()=>{C.m='run';C.lv=this.lv;C.ops=[...LV[this.lv].ops];save();begin()};
+    this.load();
+  },
+  async load(){
+    const box=$('rl'),lv=this.lv,me=C.ru||'';
     try{
-      const l=await this.list(lv);if($('rl')!==box)return;
-      box.innerHTML=l.length?'<ol class="rk">'+l.map((p,i)=>'<li class="'+(i<3?'g'+(i+1):'')+(p.k===me()?' me':'')+'"><b>'+(i+1)+'</b><span>'+esc(p.n)+(p.k===me()?' ('+tr('you')+')':'')+'</span><i>'+esc(p.s)+'</i></li>').join('')+'</ol>'+((C.rb||{})[lv]?'<p style="text-align:center"><button type="button" class="lnk" id="rdel">'+tr('rdel')+'</button></p>':''):'<p class="em">'+tr('rempty')+'</p>';
+      const l=await this.list(lv,true);if($('rl')!==box)return;
+      /* jangan buka pada level kosong jika level lain sudah ada pemain */
+      if(!this.fixed){this.fixed=true;const o=l.top.findIndex(Boolean);if(!l.length&&o>=0){this.lv=o;this.draw();return}}
+      document.querySelectorAll('#rank .tp').forEach((e,i)=>{const t=l.top[i];e.textContent=t?t.n+', '+t.s:tr('rnone')});
+      $('rt').textContent=tr('rupd',new Date().toLocaleTimeString(C.lang==='en'?'en-GB':'ms-MY',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}));
+      const sig=JSON.stringify(l);if(sig===this.last)return;this.last=sig;
+      box.innerHTML=l.length?'<ol class="rk">'+l.map((p,i)=>'<li class="'+(i<3?'g'+(i+1):'')+(p.k===me?' me':'')+'"><b>'+(i+1)+'</b><span>'+esc(p.n)+(p.k===me?' ('+tr('you')+')':'')+'</span><i>'+esc(p.s)+'</i></li>').join('')+'</ol>'+((C.rb||{})[lv]?'<p style="text-align:center"><button type="button" class="lnk" id="rdel">'+tr('rdel')+'</button></p>':''):'<p class="em">'+tr('rempty')+'</p>';
       if($('rdel'))$('rdel').onclick=async()=>{$('rdel').disabled=true;try{await this.use(async(db,a)=>{await db.ref('lb/L'+lv+'/'+await this.uid(a)).remove()});delete C.rb[lv];save();this.draw()}catch(e){if($('rdel'))$('rdel').disabled=false}};
-    }catch(er){if($('rl')===box)box.innerHTML='<p class="em">'+tr('rerr')+'</p>'}
+    }catch(er){if($('rl')===box&&!this.last)box.innerHTML='<p class="em">'+tr('rerr')+'</p>'}
   }
 };
 
